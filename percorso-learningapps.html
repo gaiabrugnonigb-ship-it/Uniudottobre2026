@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Percorso Interattivo LearningApps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    body {
+      font-family: 'Atkinson Hyperlegible', sans-serif;
+      background-color: #F4F7F9;
+      color: #1E293B;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid #2563EB;
+      outline-offset: 2px;
+    }
+    /* Colori pastello inclusivi ad alto contrasto per le schede */
+    .theme-0 { background-color: #DBEAFE; border-color: #3B82F6; color: #1E3A8A; }
+    .theme-1 { background-color: #D1FAE5; border-color: #10B981; color: #064E3B; }
+    .theme-2 { background-color: #FEF3C7; border-color: #F59E0B; color: #78350F; }
+    .theme-3 { background-color: #EDE9FE; border-color: #8B5CF6; color: #4C1D95; }
+    .theme-4 { background-color: #FCE7F3; border-color: #EC4899; color: #831843; }
+    .theme-5 { background-color: #E0F2FE; border-color: #0284C7; color: #0C4A6E; }
+
+    .card-theme-0 { border-top: 6px solid #3B82F6; }
+    .card-theme-1 { border-top: 6px solid #10B981; }
+    .card-theme-2 { border-top: 6px solid #F59E0B; }
+    .card-theme-3 { border-top: 6px solid #8B5CF6; }
+    .card-theme-4 { border-top: 6px solid #EC4899; }
+    .card-theme-5 { border-top: 6px solid #0284C7; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra Superiore -->
+  <header class="bg-white border-b-2 border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xl shadow-sm">
+          LA
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold text-slate-800 leading-tight">Percorso di Attività</h1>
+          <p class="text-sm text-slate-600">Completa ogni attività per sbloccare la successiva</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Toggle Audio Gentile (disattivato all'avvio per evitare stimoli imprevisti) -->
+        <button id="soundToggleBtn" type="button" onclick="toggleSound()"
+          class="px-3 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-sm flex items-center gap-2"
+          title="Attiva o disattiva suoni delicati">
+          <span id="soundIcon">🔇</span>
+          <span class="hidden sm:inline" id="soundLabel">Audio Off</span>
+        </button>
+
+        <!-- Pulsante Scarica Report JSON -->
+        <button type="button" onclick="downloadReportJSON()"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center gap-2">
+          <span>📥</span>
+          <span>Scarica Report JSON</span>
+        </button>
+
+        <!-- Pulsante Area Docente -->
+        <button type="button" onclick="openTeacherLogin()"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm flex items-center gap-2">
+          <span>🔐</span>
+          <span>Area Docente</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra Avanzamento Globale -->
+    <div class="bg-slate-100 border-t border-slate-200 px-4 py-2">
+      <div class="max-w-6xl mx-auto flex items-center gap-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">Progresso:</span>
+        <div class="w-full bg-slate-300 rounded-full h-3 overflow-hidden">
+          <div id="globalProgressBar" class="bg-emerald-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="globalProgressText" class="text-sm font-bold text-slate-700 whitespace-nowrap">0 / 3</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenuto Principale -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Area Dati Studente -->
+    <section class="bg-white rounded-2xl border-2 border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <span>👤</span> Dati dello Studente
+        </h2>
+        <span id="studentSavedBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+          Salvataggio automatico attivo
+        </span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="studentFirstName" class="block text-sm font-bold text-slate-700 mb-1">Nome</label>
+          <input id="studentFirstName" type="text" placeholder="Inserisci il nome"
+            oninput="saveStudentInfo()"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-slate-50 focus:bg-white text-slate-900 font-medium" />
+        </div>
+        <div>
+          <label for="studentLastName" class="block text-sm font-bold text-slate-700 mb-1">Cognome</label>
+          <input id="studentLastName" type="text" placeholder="Inserisci il cognome"
+            oninput="saveStudentInfo()"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-slate-50 focus:bg-white text-slate-900 font-medium" />
+        </div>
+        <div>
+          <label for="studentClass" class="block text-sm font-bold text-slate-700 mb-1">Classe</label>
+          <input id="studentClass" type="text" placeholder="Es. 2ª A"
+            oninput="saveStudentInfo()"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 bg-slate-50 focus:bg-white text-slate-900 font-medium" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra Schede (Tabs) -->
+    <nav aria-label="Schede delle attività" class="flex flex-wrap gap-2.5" id="tabsContainer">
+      <!-- Generato dinamicamente -->
+    </nav>
+
+    <!-- Messaggio Avviso Sblocco / Feedback -->
+    <div id="feedbackBanner" class="hidden rounded-2xl border-2 p-4 flex items-center justify-between gap-4 shadow-sm" role="status">
+      <div class="flex items-center gap-3">
+        <span id="feedbackIcon" class="text-2xl">ℹ️</span>
+        <p id="feedbackMessage" class="font-bold text-base"></p>
+      </div>
+      <button type="button" onclick="hideFeedback()" class="px-3 py-1 rounded-lg bg-white/80 hover:bg-white text-sm font-bold border border-current">
+        Chiudi
+      </button>
+    </div>
+
+    <!-- Area Esercizio Attivo -->
+    <section id="activityCard" class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm overflow-hidden card-theme-0">
+      <!-- Intestazione Scheda + Timer -->
+      <div class="p-4 sm:p-5 bg-slate-50 border-b-2 border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span id="activityBadge" class="px-3 py-1 rounded-lg text-sm font-bold border-2 theme-0">Attività 1</span>
+            <span id="activityStatusBadge" class="px-3 py-1 rounded-lg text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              In corso
+            </span>
+          </div>
+          <h2 id="activityTitle" class="text-xl font-bold text-slate-900 mt-1.5">Esercizio 1</h2>
+          <p id="activityInstructions" class="text-sm text-slate-600 mt-0.5">Svolgi l'attività qui sotto con calma. Quando hai finito, conferma per sbloccare la scheda successiva.</p>
+        </div>
+
+        <!-- Timer della Scheda -->
+        <div id="timerBox" class="bg-white border-2 border-slate-300 rounded-2xl px-4 py-2.5 min-w-[210px] shadow-xs">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-500 uppercase mb-1">
+            <span>⏱️ Tempo scheda</span>
+            <span id="timerStateText">Attivo</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-3">
+            <span id="timerDisplay" class="text-2xl font-bold text-slate-800 tabular-nums">03:00</span>
+            <button type="button" onclick="resetCurrentTimer()" class="text-xs font-bold text-blue-700 hover:underline">
+              Ricomincia tempo
+            </button>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
+            <div id="timerProgressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Avviso Tempo Scaduto (Gentile e non bloccante) -->
+      <div id="timeUpNotice" class="hidden bg-amber-50 border-b-2 border-amber-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-amber-900 font-bold text-sm">
+          ⏰ Il tempo previsto per questa scheda è terminato. Puoi comunque completare l'esercizio con calma oppure riavviare il timer.
+        </p>
+        <button type="button" onclick="resetCurrentTimer()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+          Riavvia Timer
+        </button>
+      </div>
+
+      <!-- Contenitore LearningApp Iframe -->
+      <div class="p-3 sm:p-5 bg-white">
+        <div id="iframeWrapper" class="w-full rounded-xl overflow-hidden border-2 border-slate-200 bg-slate-50 min-h-[500px] flex items-center justify-center">
+          <!-- Iframe inserito via JS -->
+        </div>
+      </div>
+
+      <!-- Barra Azioni Completamento -->
+      <div class="p-4 sm:p-5 bg-slate-50 border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <div class="text-sm text-slate-600">
+          <span class="font-bold text-slate-800">Suggerimento:</span> Al termine del gioco LearningApps, clicca il pulsante verde qui a destra per registrare il risultato.
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Pulsante Doppia Conferma Gentile -->
+          <button id="completeBtn" type="button" onclick="handleCompleteClick()"
+            class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm flex items-center gap-2 transition">
+            <span>✅</span>
+            <span id="completeBtnText">Ho completato l'esercizio!</span>
+          </button>
+
+          <button id="cancelConfirmBtn" type="button" onclick="cancelCompleteConfirm()"
+            class="hidden px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">
+            Annulla
+          </button>
+
+          <button id="nextTabBtn" type="button" onclick="goToNextTab()"
+            class="hidden px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-sm flex items-center gap-2">
+            <span>Vai alla scheda successiva</span>
+            <span>➡️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Messaggio Completamento Percorso -->
+    <section id="allCompletedBanner" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-6 text-center space-y-3 shadow-sm">
+      <div class="text-4xl">🌟</div>
+      <h2 class="text-2xl font-bold text-emerald-950">Ottimo lavoro! Hai completato tutte le attività!</h2>
+      <p class="text-emerald-800 max-w-xl mx-auto">
+        Tutte le schede sono state risolte. Ora puoi scaricare il tuo report in formato JSON da consegnare al docente.
+      </p>
+      <div class="pt-2">
+        <button type="button" onclick="downloadReportJSON()"
+          class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm inline-flex items-center gap-2">
+          <span>📥</span>
+          <span>Scarica Report Completo (JSON)</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL LOGIN AREA DOCENTE -->
+  <div id="teacherLoginModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border-2 border-slate-200 max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span>🔐</span> Accesso Area Docente
+        </h3>
+        <button type="button" onclick="closeTeacherLogin()" class="text-slate-500 hover:text-slate-800 font-bold text-lg px-2">✕</button>
+      </div>
+      <p class="text-sm text-slate-600">Inserisci la password per configurare le schede, i codici LearningApps e i timer.</p>
+      <div>
+        <label for="teacherPasswordInput" class="block text-sm font-bold text-slate-700 mb-1">Password</label>
+        <input id="teacherPasswordInput" type="password" placeholder="••••"
+          onkeydown="if(event.key==='Enter') verifyTeacherPassword()"
+          class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 text-slate-900 font-bold tracking-widest" />
+        <p id="loginErrorMsg" class="hidden text-sm font-bold text-red-600 mt-1.5">Password non corretta. Riprova.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeTeacherLogin()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">
+          Annulla
+        </button>
+        <button type="button" onclick="verifyTeacherPassword()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
+          Entra
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PANNELLO DOCENTE -->
+  <div id="teacherPanelModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-2xl border-2 border-slate-300 max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header Pannello Docente -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-bold flex items-center gap-2"><span>🛠️</span> Area Docente — Configurazione Percorso</h3>
+          <p class="text-xs text-slate-300">Gestisci le schede LearningApps, i timer individuali e i progressi</p>
+        </div>
+        <button type="button" onclick="closeTeacherPanel()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-sm">
+          Chiudi ✕
+        </button>
+      </div>
+
+      <!-- Corpo Scrollabile -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+
+        <!-- Azioni Rapide Docente -->
+        <div class="bg-slate-100 rounded-2xl p-4 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-sm font-bold text-slate-700">Azioni Rapide:</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="teacherUnlockAll()"
+              class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs">
+              🔓 Sblocca tutte (Anteprima)
+            </button>
+            <button type="button" onclick="teacherResetProgress()"
+              class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs">
+              🔄 Azzera progressi studente
+            </button>
+            <button type="button" onclick="teacherRestoreDefaults()"
+              class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs">
+              ↩️ Ripristina 3 app predefinite
+            </button>
+            <button type="button" onclick="downloadReportJSON()"
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+              📥 Scarica Report JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista Schede Configurabili -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-lg font-bold text-slate-800">Schede Attività (<span id="teacherTabCount">3</span>)</h4>
+            <button type="button" onclick="teacherAddTab()"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm flex items-center gap-1.5">
+              <span>➕</span> Aggiungi Scheda
+            </button>
+          </div>
+
+          <div id="teacherTabsList" class="space-y-4">
+            <!-- Popolato dinamicamente -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Pannello Docente -->
+      <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between">
+        <span class="text-xs text-slate-600">Le modifiche vengono salvate automaticamente nel browser.</span>
+        <button type="button" onclick="closeTeacherPanel()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm">
+          Salva e Torna all'App
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configurazione predefinita con le 3 LearningApps fornite
+    const DEFAULT_TABS = [
+      {
+        id: 'app-1',
+        title: 'Attività 1',
+        instructions: 'Completa il primo gioco interattivo LearningApps. Quando hai terminato, conferma per sbloccare l’Attività 2.',
+        embedCode: '<iframe src="https://learningapps.org/watch?v=pkrxisntj26" style="border:0px;width:100%;height:500px" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>',
+        timerSeconds: 180
+      },
+      {
+        id: 'app-2',
+        title: 'Attività 2',
+        instructions: 'Ottimo! Ora svolgi il secondo esercizio LearningApps per sbloccare l’ultima scheda.',
+        embedCode: '<iframe src="https://learningapps.org/watch?v=p81jqtenj26" style="border:0px;width:100%;height:500px" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>',
+        timerSeconds: 180
+      },
+      {
+        id: 'app-3',
+        title: 'Attività 3',
+        instructions: 'Ultimo passaggio: completa questa terza attività e poi scarica il tuo report in formato JSON.',
+        embedCode: '<iframe src="https://learningapps.org/watch?v=pje6dy0a526" style="border:0px;width:100%;height:500px" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>',
+        timerSeconds: 180
+      }
+    ];
+
+    const STORAGE_KEY = 'learningapps_inclusive_tabs_v1';
+
+    let appState = {
+      student: { firstName: '', lastName: '', className: '' },
+      tabs: JSON.parse(JSON.stringify(DEFAULT_TABS)),
+      activeTabIndex: 0,
+      completed: {},      // { [tabId]: { completedAt: ISO, timeSpentSeconds: number } }
+      unlockedMaxIndex: 0,
+      timeSpent: {},      // { [tabId]: seconds }
+      remainingTime: {}   // { [tabId]: seconds }
+    };
+
+    let soundEnabled = false;
+    let confirmPending = false;
+    let timerInterval = null;
+
+    // Estrae l'URL pulito sia se il docente incolla l'intero <iframe> sia se incolla solo l'URL
+    function extractSrcFromInput(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      const srcMatch = trimmed.match(/src=["']([^"']+)["']/i);
+      if (srcMatch && srcMatch[1]) {
+        return srcMatch[1];
+      }
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        return trimmed;
+      }
+      return '';
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tabs) && parsed.tabs.length > 0) {
+            appState = {
+              ...appState,
+              ...parsed
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('Impossibile leggere localStorage:', e);
+      }
+      // Inizializza timer mancanti
+      appState.tabs.forEach(tab => {
+        if (typeof appState.remainingTime[tab.id] !== 'number') {
+          appState.remainingTime[tab.id] = tab.timerSeconds || 0;
+        }
+        if (typeof appState.timeSpent[tab.id] !== 'number') {
+          appState.timeSpent[tab.id] = 0;
+        }
+      });
+      if (appState.activeTabIndex >= appState.tabs.length) {
+        appState.activeTabIndex = 0;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Impossibile salvare in localStorage:', e);
+      }
+    }
+
+    // Audio opzionale e molto delicato con Tone.js
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      if (soundEnabled) {
+        icon.textContent = '🔔';
+        label.textContent = 'Audio On';
+        playGentleChime();
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'Audio Off';
+      }
+    }
+
+    function playGentleChime() {
+      if (!soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        Tone.start();
+        const synth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.05, decay: 0.2, sustain: 0.1, release: 0.8 }
+        }).toDestination();
+        synth.volume.value = -14;
+        synth.triggerAttackRelease('C5', '8n');
+        setTimeout(() => synth.triggerAttackRelease('E5', '8n'), 140);
+      } catch (e) {}
+    }
+
+    // Dati studente
+    function saveStudentInfo() {
+      appState.student.firstName = document.getElementById('studentFirstName').value.trim();
+      appState.student.lastName = document.getElementById('studentLastName').value.trim();
+      appState.student.className = document.getElementById('studentClass').value.trim();
+      saveState();
+    }
+
+    function populateStudentInputs() {
+      document.getElementById('studentFirstName').value = appState.student.firstName || '';
+      document.getElementById('studentLastName').value = appState.student.lastName || '';
+      document.getElementById('studentClass').value = appState.student.className || '';
+    }
+
+    // Feedback visivo
+    function showFeedback(message, type = 'info') {
+      const banner = document.getElementById('feedbackBanner');
+      const icon = document.getElementById('feedbackIcon');
+      const text = document.getElementById('feedbackMessage');
+
+      banner.className = 'rounded-2xl border-2 p-4 flex items-center justify-between gap-4 shadow-sm ';
+      if (type === 'success') {
+        banner.className += 'bg-emerald-50 border-emerald-400 text-emerald-950';
+        icon.textContent = '⭐';
+      } else if (type === 'warning') {
+        banner.className += 'bg-amber-50 border-amber-400 text-amber-950';
+        icon.textContent = '🔒';
+      } else {
+        banner.className += 'bg-blue-50 border-blue-400 text-blue-950';
+        icon.textContent = 'ℹ️';
+      }
+      text.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function hideFeedback() {
+      document.getElementById('feedbackBanner').classList.add('hidden');
+    }
+
+    // Rendering Schede (Tabs)
+    function renderTabs() {
+      const container = document.getElementById('tabsContainer');
+      container.innerHTML = '';
+
+      appState.tabs.forEach((tab, index) => {
+        const isCompleted = Boolean(appState.completed[tab.id]);
+        const isUnlocked = index <= appState.unlockedMaxIndex || isCompleted;
+        const isActive = index === appState.activeTabIndex;
+        const themeIdx = index % 6;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+        let classes = 'tab-btn px-4 py-3 rounded-2xl border-2 font-bold text-base flex items-center gap-2.5 shadow-xs ';
+        if (!isUnlocked) {
+          classes += 'bg-slate-200 border-slate-300 text-slate-500 cursor-not-allowed opacity-85';
+        } else if (isActive) {
+          classes += `theme-${themeIdx} ring-2 ring-offset-2 ring-slate-800 shadow-md`;
+        } else {
+          classes += 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50';
+        }
+        btn.className = classes;
+
+        const statusIcon = isCompleted ? '⭐' : (isUnlocked ? '🔓' : '🔒');
+        btn.innerHTML = `
+          <span class="text-lg">${statusIcon}</span>
+          <span>${escapeHtml(tab.title || 'Scheda ' + (index + 1))}</span>
+        `;
+
+        btn.onclick = () => {
+          if (!isUnlocked) {
+            showFeedback(`Per aprire "${tab.title}" devi prima completare l'attività precedente.`, 'warning');
+            return;
+          }
+          hideFeedback();
+          confirmPending = false;
+          appState.activeTabIndex = index;
+          saveState();
+          renderAll();
+        };
+
+        container.appendChild(btn);
+      });
+    }
+
+    // Rendering Esercizio Attivo
+    function renderActiveActivity() {
+      const idx = appState.activeTabIndex;
+      const tab = appState.tabs[idx];
+      if (!tab) return;
+
+      const themeIdx = idx % 6;
+      const isCompleted = Boolean(appState.completed[tab.id]);
+
+      const card = document.getElementById('activityCard');
+      card.className = `bg-white rounded-2xl border-2 border-slate-200 shadow-sm overflow-hidden card-theme-${themeIdx}`;
+
+      const badge = document.getElementById('activityBadge');
+      badge.className = `px-3 py-1 rounded-lg text-sm font-bold border-2 theme-${themeIdx}`;
+      badge.textContent = `Scheda ${idx + 1} di ${appState.tabs.length}`;
+
+      const statusBadge = document.getElementById('activityStatusBadge');
+      if (isCompleted) {
+        statusBadge.className = 'px-3 py-1 rounded-lg text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        statusBadge.textContent = '⭐ Completata';
+      } else {
+        statusBadge.className = 'px-3 py-1 rounded-lg text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300';
+        statusBadge.textContent = '⏳ In svolgimento';
+      }
+
+      document.getElementById('activityTitle').textContent = tab.title || `Attività ${idx + 1}`;
+      document.getElementById('activityInstructions').textContent = tab.instructions || '';
+
+      // Caricamento Iframe LearningApps (evita ricaricamento inutile se è già lo stesso src)
+      const wrapper = document.getElementById('iframeWrapper');
+      const srcUrl = extractSrcFromInput(tab.embedCode);
+      const currentIframe = wrapper.querySelector('iframe');
+
+      if (srcUrl) {
+        if (!currentIframe || currentIframe.getAttribute('data-tab-id') !== tab.id || currentIframe.src !== srcUrl) {
+          wrapper.innerHTML = `
+            <iframe
+              data-tab-id="${tab.id}"
+              src="${escapeAttr(srcUrl)}"
+              style="border:0px;width:100%;height:520px"
+              allowfullscreen="true"
+              webkitallowfullscreen="true"
+              mozallowfullscreen="true"
+              title="${escapeAttr(tab.title)}">
+            </iframe>
+          `;
+        }
+      } else {
+        wrapper.innerHTML = `
+          <div class="p-8 text-center text-slate-600">
+            <p class="font-bold text-lg">Nessuna LearningApp valida configurata per questa scheda.</p>
+            <p class="text-sm mt-1">Apri l'Area Docente (password: 1234) per incollare il codice di incorporamento.</p>
+          </div>
+        `;
+      }
+
+      // Pulsanti Completamento / Conferma / Avanti
+      const completeBtn = document.getElementById('completeBtn');
+      const completeBtnText = document.getElementById('completeBtnText');
+      const cancelConfirmBtn = document.getElementById('cancelConfirmBtn');
+      const nextTabBtn = document.getElementById('nextTabBtn');
+
+      if (isCompleted) {
+        completeBtn.className = 'px-5 py-3 rounded-xl bg-emerald-100 text-emerald-900 border-2 border-emerald-400 font-bold text-base flex items-center gap-2 cursor-default';
+        completeBtnText.textContent = 'Esercizio Superato!';
+        cancelConfirmBtn.classList.add('hidden');
+        if (idx < appState.tabs.length - 1) {
+          nextTabBtn.classList.remove('hidden');
+        } else {
+          nextTabBtn.classList.add('hidden');
+        }
+      } else if (confirmPending) {
+        completeBtn.className = 'px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-sm flex items-center gap-2';
+        completeBtnText.textContent = 'Confermi di aver risolto l’esercizio? Clicca qui';
+        cancelConfirmBtn.classList.remove('hidden');
+        nextTabBtn.classList.add('hidden');
+      } else {
+        completeBtn.className = 'px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-sm flex items-center gap-2';
+        completeBtnText.textContent = 'Ho completato l’esercizio!';
+        cancelConfirmBtn.classList.add('hidden');
+        nextTabBtn.classList.add('hidden');
+      }
+
+      // Aggiorna progresso globale e banner finale
+      const completedCount = appState.tabs.filter(t => appState.completed[t.id]).length;
+      const pct = appState.tabs.length > 0 ? Math.round((completedCount / appState.tabs.length) * 100) : 0;
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('globalProgressText').textContent = `${completedCount} / ${appState.tabs.length}`;
+
+      const allBanner = document.getElementById('allCompletedBanner');
+      if (completedCount === appState.tabs.length && appState.tabs.length > 0) {
+        allBanner.classList.remove('hidden');
+      } else {
+        allBanner.classList.add('hidden');
+      }
+
+      updateTimerUI();
+    }
+
+    // Gestione Completamento (Doppia conferma gentile + rilevamento automatico postMessage)
+    function handleCompleteClick() {
+      const idx = appState.activeTabIndex;
+      const tab = appState.tabs[idx];
+      if (!tab || appState.completed[tab.id]) return;
+
+      if (!confirmPending) {
+        confirmPending = true;
+        renderActiveActivity();
+        return;
+      }
+
+      markTabCompleted(idx);
+    }
+
+    function cancelCompleteConfirm() {
+      confirmPending = false;
+      renderActiveActivity();
+    }
+
+    function markTabCompleted(index) {
+      const tab = appState.tabs[index];
+      if (!tab) return;
+
+      confirmPending = false;
+      if (!appState.completed[tab.id]) {
+        appState.completed[tab.id] = {
+          completedAt: new Date().toISOString(),
+          timeSpentSeconds: appState.timeSpent[tab.id] || 0
+        };
+      }
+      if (index + 1 > appState.unlockedMaxIndex && index + 1 < appState.tabs.length) {
+        appState.unlockedMaxIndex = index + 1;
+      }
+
+      playGentleChime();
+      saveState();
+      renderAll();
+
+      if (index < appState.tabs.length - 1) {
+        showFeedback(`Bravissimo! "${tab.title}" completata. Ora è sbloccata "${appState.tabs[index + 1].title}".`, 'success');
+      } else {
+        showFeedback(`Fantastico! Hai completato tutte le attività del percorso!`, 'success');
+      }
+    }
+
+    function goToNextTab() {
+      if (appState.activeTabIndex < appState.tabs.length - 1) {
+        appState.activeTabIndex++;
+        confirmPending = false;
+        hideFeedback();
+        saveState();
+        renderAll();
+      }
+    }
+
+    // Ascolto eventi postMessage provenienti da LearningApps
+    window.addEventListener('message', (event) => {
+      if (!event.origin || !event.origin.includes('learningapps.org')) return;
+      const dataStr = typeof event.data === 'string' ? event.data.toLowerCase() : JSON.stringify(event.data || {}).toLowerCase();
+      if (dataStr.includes('solved') || dataStr.includes('finished') || dataStr.includes('complete') || dataStr.includes('success')) {
+        markTabCompleted(appState.activeTabIndex);
+      }
+    });
+
+    // Gestione Timer Individuale per Scheda
+    function startTimerLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        // Non contare se sono aperti i modali docente
+        const loginOpen = !document.getElementById('teacherLoginModal').classList.contains('hidden');
+        const panelOpen = !document.getElementById('teacherPanelModal').classList.contains('hidden');
+        if (loginOpen || panelOpen) return;
+
+        const tab = appState.tabs[appState.activeTabIndex];
+        if (!tab) return;
+
+        const isCompleted = Boolean(appState.completed[tab.id]);
+        if (!isCompleted) {
+          appState.timeSpent[tab.id] = (appState.timeSpent[tab.id] || 0) + 1;
+
+          if (tab.timerSeconds > 0 && appState.remainingTime[tab.id] > 0) {
+            appState.remainingTime[tab.id] -= 1;
+          }
+          saveState();
+        }
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const tab = appState.tabs[appState.activeTabIndex];
+      if (!tab) return;
+
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerStateText = document.getElementById('timerStateText');
+      const timerProgressBar = document.getElementById('timerProgressBar');
+      const timeUpNotice = document.getElementById('timeUpNotice');
+
+      const isCompleted = Boolean(appState.completed[tab.id]);
+      const total = tab.timerSeconds || 0;
+
+      if (total <= 0) {
+        timerDisplay.textContent = 'Libero';
+        timerStateText.textContent = 'Nessun limite';
+        timerProgressBar.style.width = '100%';
+        timerProgressBar.className = 'bg-emerald-500 h-2 rounded-full';
+        timeUpNotice.classList.add('hidden');
+        return;
+      }
+
+      const rem = Math.max(0, appState.remainingTime[tab.id] ?? total);
+      timerDisplay.textContent = formatSeconds(rem);
+
+      const pct = Math.max(0, Math.min(100, Math.round((rem / total) * 100)));
+      timerProgressBar.style.width = `${pct}%`;
+
+      if (isCompleted) {
+        timerStateText.textContent = 'Completato';
+        timerProgressBar.className = 'bg-emerald-500 h-2 rounded-full transition-all duration-500';
+        timeUpNotice.classList.add('hidden');
+      } else if (rem === 0) {
+        timerStateText.textContent = 'Scaduto';
+        timerProgressBar.className = 'bg-amber-500 h-2 rounded-full transition-all duration-500';
+        timeUpNotice.classList.remove('hidden');
+      } else {
+        timerStateText.textContent = 'In corso';
+        timerProgressBar.className = rem <= 20
+          ? 'bg-amber-500 h-2 rounded-full transition-all duration-500'
+          : 'bg-blue-600 h-2 rounded-full transition-all duration-500';
+        timeUpNotice.classList.add('hidden');
+      }
+    }
+
+    function resetCurrentTimer() {
+      const tab = appState.tabs[appState.activeTabIndex];
+      if (!tab) return;
+      appState.remainingTime[tab.id] = tab.timerSeconds || 0;
+      saveState();
+      updateTimerUI();
+    }
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // Esportazione Report JSON
+    function downloadReportJSON() {
+      saveStudentInfo();
+      const report = {
+        esportatoIl: new Date().toISOString(),
+        studente: {
+          nome: appState.student.firstName || 'Non inserito',
+          cognome: appState.student.lastName || 'Non inserito',
+          classe: appState.student.className || 'Non inserita'
+        },
+        riepilogo: {
+          totaleSchede: appState.tabs.length,
+          schedeCompletate: appState.tabs.filter(t => appState.completed[t.id]).length,
+          percorsoCompletato: appState.tabs.every(t => Boolean(appState.completed[t.id]))
+        },
+        dettaglioAttivita: appState.tabs.map((tab, idx) => {
+          const comp = appState.completed[tab.id];
+          return {
+            numeroScheda: idx + 1,
+            titolo: tab.title,
+            urlLearningApp: extractSrcFromInput(tab.embedCode),
+            superata: Boolean(comp),
+            completataIl: comp ? comp.completedAt : null,
+            timerImpostatoSecondi: tab.timerSeconds || 0,
+            tempoImpiegatoSecondi: appState.timeSpent[tab.id] || 0
+          };
+        })
+      };
+
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (appState.student.lastName || 'studente').toLowerCase().replace(/[^a-z0-9]/g, '_');
+      a.href = url;
+      a.download = `report_learningapps_${safeName}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Area Docente (Password: 1234)
+    function openTeacherLogin() {
+      document.getElementById('teacherPasswordInput').value = '';
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+      document.getElementById('teacherLoginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('teacherPasswordInput').focus(), 50);
+    }
+
+    function closeTeacherLogin() {
+      document.getElementById('teacherLoginModal').classList.add('hidden');
+    }
+
+    function verifyTeacherPassword() {
+      const pwd = document.getElementById('teacherPasswordInput').value;
+      if (pwd === '1234') {
+        closeTeacherLogin();
+        openTeacherPanel();
+      } else {
+        document.getElementById('loginErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function openTeacherPanel() {
+      renderTeacherTabsList();
+      document.getElementById('teacherPanelModal').classList.remove('hidden');
+    }
+
+    function closeTeacherPanel() {
+      document.getElementById('teacherPanelModal').classList.add('hidden');
+      saveState();
+      renderAll();
+    }
+
+    function renderTeacherTabsList() {
+      const list = document.getElementById('teacherTabsList');
+      document.getElementById('teacherTabCount').textContent = appState.tabs.length;
+      list.innerHTML = '';
+
+      appState.tabs.forEach((tab, idx) => {
+        const minutes = Math.floor((tab.timerSeconds || 0) / 60);
+        const seconds = (tab.timerSeconds || 0) % 60;
+
+        const item = document.createElement('div');
+        item.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3';
+        item.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <span class="font-bold text-slate-900">Scheda #${idx + 1}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="teacherMoveTab(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold disabled:opacity-40">↑ Su</button>
+              <button type="button" onclick="teacherMoveTab(${idx}, 1)" ${idx === appState.tabs.length - 1 ? 'disabled' : ''}
+                class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold disabled:opacity-40">↓ Giù</button>
+              <button type="button" onclick="teacherDeleteTab(${idx})" ${appState.tabs.length <= 1 ? 'disabled' : ''}
+                class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 border border-red-200 text-xs font-bold disabled:opacity-40">Elimina</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Titolo Scheda</label>
+              <input type="text" value="${escapeAttr(tab.title)}"
+                oninput="teacherUpdateField(${idx}, 'title', this.value)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Timer Scheda (Minuti : Secondi — 0:00 = nessun limite)</label>
+              <div class="flex items-center gap-2">
+                <input type="number" min="0" max="120" value="${minutes}"
+                  onchange="teacherUpdateTimer(${idx}, this.value, null)"
+                  class="w-24 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold" />
+                <span class="font-bold text-slate-600">min</span>
+                <input type="number" min="0" max="59" value="${seconds}"
+                  onchange="teacherUpdateTimer(${idx}, null, this.value)"
+                  class="w-24 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold" />
+                <span class="font-bold text-slate-600">sec</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Istruzioni per lo studente</label>
+            <input type="text" value="${escapeAttr(tab.instructions || '')}"
+              oninput="teacherUpdateField(${idx}, 'instructions', this.value)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Codice Incorporamento (&lt;iframe&gt;) o URL LearningApps</label>
+            <textarea rows="2"
+              oninput="teacherUpdateField(${idx}, 'embedCode', this.value)"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono">${escapeHtml(tab.embedCode)}</textarea>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function teacherUpdateField(idx, field, value) {
+      if (!appState.tabs[idx]) return;
+      appState.tabs[idx][field] = value;
+      saveState();
+    }
+
+    function teacherUpdateTimer(idx, newMin, newSec) {
+      const tab = appState.tabs[idx];
+      if (!tab) return;
+      const curMin = Math.floor((tab.timerSeconds || 0) / 60);
+      const curSec = (tab.timerSeconds || 0) % 60;
+      const m = newMin !== null ? Math.max(0, parseInt(newMin, 10) || 0) : curMin;
+      const s = newSec !== null ? Math.max(0, Math.min(59, parseInt(newSec, 10) || 0)) : curSec;
+      tab.timerSeconds = m * 60 + s;
+      appState.remainingTime[tab.id] = tab.timerSeconds;
+      saveState();
+    }
+
+    function teacherAddTab() {
+      const newNum = appState.tabs.length + 1;
+      const newId = 'app-' + Date.now();
+      appState.tabs.push({
+        id: newId,
+        title: `Attività ${newNum}`,
+        instructions: 'Completa questa attività LearningApps per proseguire.',
+        embedCode: '',
+        timerSeconds: 180
+      });
+      appState.remainingTime[newId] = 180;
+      appState.timeSpent[newId] = 0;
+      saveState();
+      renderTeacherTabsList();
+    }
+
+    function teacherDeleteTab(idx) {
+      if (appState.tabs.length <= 1) return;
+      const removed = appState.tabs.splice(idx, 1)[0];
+      delete appState.completed[removed.id];
+      delete appState.remainingTime[removed.id];
+      delete appState.timeSpent[removed.id];
+      if (appState.activeTabIndex >= appState.tabs.length) {
+        appState.activeTabIndex = appState.tabs.length - 1;
+      }
+      saveState();
+      renderTeacherTabsList();
+    }
+
+    function teacherMoveTab(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= appState.tabs.length) return;
+      const temp = appState.tabs[idx];
+      appState.tabs[idx] = appState.tabs[target];
+      appState.tabs[target] = temp;
+      saveState();
+      renderTeacherTabsList();
+    }
+
+    function teacherUnlockAll() {
+      appState.unlockedMaxIndex = appState.tabs.length - 1;
+      saveState();
+      closeTeacherPanel();
+      showFeedback('Modalità anteprima docente: tutte le schede sono ora sbloccate.', 'info');
+    }
+
+    function teacherResetProgress() {
+      appState.completed = {};
+      appState.unlockedMaxIndex = 0;
+      appState.activeTabIndex = 0;
+      appState.tabs.forEach(t => {
+        appState.remainingTime[t.id] = t.timerSeconds || 0;
+        appState.timeSpent[t.id] = 0;
+      });
+      saveState();
+      closeTeacherPanel();
+      showFeedback('Tutti i progressi dello studente sono stati azzerati.', 'info');
+    }
+
+    function teacherRestoreDefaults() {
+      appState.tabs = JSON.parse(JSON.stringify(DEFAULT_TABS));
+      appState.completed = {};
+      appState.unlockedMaxIndex = 0;
+      appState.activeTabIndex = 0;
+      appState.remainingTime = {};
+      appState.timeSpent = {};
+      appState.tabs.forEach(t => {
+        appState.remainingTime[t.id] = t.timerSeconds;
+        appState.timeSpent[t.id] = 0;
+      });
+      saveState();
+      renderTeacherTabsList();
+      showFeedback('Ripristinate le 3 LearningApps predefinite.', 'success');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderAll() {
+      populateStudentInputs();
+      renderTabs();
+      renderActiveActivity();
+    }
+
+    // Avvio
+    loadState();
+    renderAll();
+    startTimerLoop();
+  </script>
+</body>
+</html>
