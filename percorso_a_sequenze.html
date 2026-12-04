@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il mio percorso a missioni</title>
+<style>
+:root{--ink:#24364b;--muted:#60748a;--blue:#dceeff;--blue2:#3978b9;--green:#dff3e6;--green2:#258452;--orange:#fff0d9;--orange2:#b86c19;--purple:#eee7ff;--purple2:#7554ae;--line:#dce5ed}
+*{box-sizing:border-box}body{margin:0;background:#f4f8fc;color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}button,input{font:inherit}button{border:0;border-radius:14px;padding:12px 17px;font-weight:700;cursor:pointer;min-height:46px}button:focus-visible,input:focus-visible{outline:3px solid #e2a53c;outline-offset:3px}
+.top{background:linear-gradient(120deg,#dceeff,#e9e3ff);padding:24px 16px 20px;text-align:center}.top h1{margin:0;font-size:clamp(1.6rem,4vw,2.2rem)}.top p{margin:6px 0 0;color:#4f6680}.wrap{max-width:980px;margin:20px auto;padding:0 14px 40px}.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 5px 18px #253c5410}
+.student-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field label{display:block;font-weight:700;margin-bottom:5px}.field input{width:100%;padding:12px;border:1px solid #bdcbd8;border-radius:12px;background:#fff;color:var(--ink)}
+.progress{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}.step{border-radius:14px;padding:12px 8px;text-align:center;background:#e8eef4;color:#53677b;font-weight:700}.step.active{background:#dceeff;color:#245b91}.step.done{background:#dff3e6;color:#216b43}.step.locked{opacity:.7}
+.status{display:inline-block;padding:5px 10px;border-radius:999px;font-size:.88rem;font-weight:700;background:#edf2f6;color:#52677b}.status.ok{background:#dff3e6;color:#216b43}.status.warn{background:#fff0d9;color:#875113}
+.instructions{background:#fff7e9;border-left:5px solid #e6a23c;padding:12px 15px;border-radius:12px;margin:15px 0}.framebox{border:2px solid #dce5ed;border-radius:16px;overflow:hidden;background:#fff}.framebox iframe{display:block;width:100%;height:520px;border:0}
+.timer{font-size:1.05rem;font-weight:700;background:#f0eaff;color:#62459b;padding:9px 13px;border-radius:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.primary{background:#3978b9;color:#fff}.secondary{background:#e8eef4;color:#344b62}.teacher{background:#eee7ff;color:#65489b}.success{background:#258452;color:white}.notice{padding:13px 15px;border-radius:13px;background:#eef5fb;margin-top:14px}.notice.good{background:#e4f5e9;color:#216b43}.notice.bad{background:#fff0e8;color:#8a4523}.hidden{display:none!important}
+.modalback{position:fixed;inset:0;background:#17283dcc;display:grid;place-items:center;padding:16px;z-index:10}.modal{width:min(680px,100%);max-height:90vh;overflow:auto;background:white;border-radius:22px;padding:22px}.modal h2{margin-top:0}.settings{display:grid;grid-template-columns:1fr 120px 110px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.settings input{width:100%;padding:9px;border:1px solid #bdcbd8;border-radius:10px}.small{color:var(--muted);font-size:.92rem}.footer{text-align:center;color:#718398;font-size:.85rem;padding:10px}
+@media(max-width:650px){.student-grid{grid-template-columns:1fr}.settings{grid-template-columns:1fr 100px}.settings label{grid-column:1/-1}.framebox iframe{height:540px}.panel{padding:16px}.progress{gap:5px}.step{font-size:.83rem;padding:9px 4px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>🚀 Il mio percorso a missioni</h1><p>Completa una sfida alla volta e conquista tutti i livelli!</p></header>
+<main class="wrap">
+<section class="panel">
+<h2 style="margin-top:0">👋 Prima di iniziare</h2>
+<div class="student-grid">
+<div class="field"><label for="nome">Nome</label><input id="nome" autocomplete="given-name" placeholder="Scrivi il nome"></div>
+<div class="field"><label for="cognome">Cognome</label><input id="cognome" autocomplete="family-name" placeholder="Scrivi il cognome"></div>
+<div class="field"><label for="classe">Classe</label><input id="classe" placeholder="Es. 2B"></div>
+</div>
+<div class="progress" id="progress"></div>
+<div class="actions"><button class="secondary" id="downloadTop">⬇ Scarica il report JSON</button><button class="teacher" id="openTeacher">🔐 Area docente</button></div>
+<p class="small">I progressi sono salvati su questo dispositivo. Puoi esportare in qualsiasi momento un report JSON.</p>
+</section>
+<section class="panel">
+<div class="exercise-head" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div><div class="status" id="stateLabel">Disponibile</div><h2 id="activityTitle">Missione 1</h2></div><div class="timer" id="timerBox">⏱ Nessun limite</div>
+</div>
+<div class="instructions" id="instructions">Completa il gioco. La missione successiva si sblocca solo dopo la conferma di completamento inviata da LearningApps.</div>
+<div class="framebox" id="framebox"></div>
+<div id="feedback" class="notice" role="status" aria-live="polite">Quando il gioco è completato, attendi la conferma.</div>
+<div class="actions"><button class="secondary" id="prevBtn">← Scheda precedente</button><button class="primary" id="nextBtn" disabled>Prossima scheda →</button></div>
+</section>
+<div class="footer">Un passo alla volta: puoi farcela! ⭐</div>
+</main>
+<div class="modalback hidden" id="teacherModal" role="dialog" aria-modal="true" aria-labelledby="teacherTitle">
+<div class="modal"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="teacherTitle">🔐 Area docente</h2><button class="secondary" id="closeTeacher">Chiudi</button></div>
+<div id="passwordArea"><p>Inserisci la password per aprire le impostazioni.</p><div class="field"><label for="password">Password</label><input id="password" type="password" inputmode="numeric" placeholder="Password"></div><div class="actions"><button class="teacher" id="loginTeacher">Accedi</button></div><p class="small" id="passwordError" role="alert"></p></div>
+<div id="settingsArea" class="hidden"><p class="small">Imposta un tempo per ogni esercizio. Lascia 0 per disattivare il timer. La scadenza del timer non segna l'esercizio come completato.</p><div id="settingsList"></div>
+<div class="actions"><button class="success" id="saveSettings">Salva impostazioni</button><button class="secondary" id="resetProgress">Azzera progressi</button><button class="secondary" id="downloadTeacher">Scarica report JSON</button></div>
+<p class="small">La password 1234 protegge solo l'interfaccia: in un file HTML locale il codice e la password sono ispezionabili.</p></div></div></div>
+<script>
+const PASSWORD="1234", STORE="percorsoLearningApps_v2";
+const BASE=[
+{id:"pkrxisntj26",title:"Missione 1 – La mia prima sfida",instruction:"Completa il primo gioco. Quando LearningApps conferma il completamento, potrai passare alla missione 2."},
+{id:"p81jqtenj26",title:"Missione 2 – La mia giornata",instruction:"Ottimo! Ora completa il secondo gioco per sbloccare la missione finale."},
+{id:"pje6dy0a526",title:"Missione 3 – Oggi o tanto tempo fa?",instruction:"Sei all'ultima missione. Completa il gioco per terminare il percorso."}
+];
+let activities=BASE.map(x=>({...x,minutes:0,timerEnabled:false,completed:false,expired:false,attempts:0,elapsedSeconds:0,startedAt:null,completedAt:null}));
+let student={nome:"",cognome:"",classe:""},current=0,timerHandle=null,remaining=0,sessionStart=null;
+function persist(){student={nome:val("nome"),cognome:val("cognome"),classe:val("classe")};localStorage.setItem(STORE,JSON.stringify({student,activities}));}
+function val(id){return document.getElementById(id).value.trim();}
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE)||"null");if(s){student=s.student||student;activities=activities.map((a,i)=>({...a,...(s.activities?.[i]||{}),id:a.id,title:a.title,instruction:a.instruction}));}}catch(e){}for(const k of ["nome","cognome","classe"])document.getElementById(k).value=student[k]||"";}
+function stopTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null;}}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function renderProgress(){const p=document.getElementById("progress");p.innerHTML="";activities.forEach((a,i)=>{const d=document.createElement("div");d.className="step "+(a.completed?"done":i===current?"active":i===0||activities[i-1].completed?"":"locked");d.textContent=(a.completed?"✓ ":i===0||activities[i-1].completed?"● ":"🔒 ")+"Livello "+(i+1);p.append(d);});}
+function canOpen(i){return i===0||activities[i-1].completed;}
+function render(){
+ stopTimer();persist();renderProgress();const a=activities[current];
+ document.getElementById("activityTitle").textContent=a.title;document.getElementById("instructions").textContent=a.instruction;
+ const st=document.getElementById("stateLabel");st.textContent=a.completed?"Completata ✓":a.expired?"Tempo scaduto": "Disponibile";st.className="status "+(a.completed?"ok":a.expired?"warn":"");
+ document.getElementById("prevBtn").disabled=current===0;document.getElementById("nextBtn").disabled=!a.completed||current===2;
+ document.getElementById("nextBtn").textContent=current===2?"Percorso completato ✓":"Prossima scheda →";
+ const fb=document.getElementById("feedback");fb.className="notice "+(a.completed?"good":a.expired?"bad":"");fb.textContent=a.completed?"🎉 Missione completata! Puoi proseguire.":a.expired?"Il tempo è terminato. L'attività non è stata completata. Chiedi al docente.":"Completa il gioco incorporato. La scheda seguente resta bloccata finché non arriva la conferma di LearningApps.";
+ const host=document.getElementById("framebox");host.innerHTML="";
+ if(canOpen(current)){const f=document.createElement("iframe");f.src="https://learningapps.org/watch?v="+a.id;f.title=a.title;f.allowFullscreen=true;f.setAttribute("webkitallowfullscreen","true");f.setAttribute("mozallowfullscreen","true");host.append(f);if(!a.completed&&!a.expired)beginTimer(a);}
+ else host.innerHTML='<div style="padding:48px 18px;text-align:center"><div style="font-size:3rem">🔒</div><h3>Missione bloccata</h3><p>Completa prima l’esercizio precedente.</p></div>';
+ updateTimer();
+}
+function beginTimer(a){a.attempts++;sessionStart=Date.now();if(a.timerEnabled&&a.minutes>0){remaining=a.minutes*60;timerHandle=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){stopTimer();a.expired=true;if(sessionStart){a.elapsedSeconds+=Math.round((Date.now()-sessionStart)/1000);sessionStart=null;}persist();render();}},1000);}}
+function updateTimer(){const a=activities[current],t=document.getElementById("timerBox");t.textContent=a.timerEnabled&&a.minutes>0&&!a.completed&&!a.expired?"⏱ "+fmt(remaining):a.expired?"⏱ Tempo scaduto":a.completed?"✓ Completata":"⏱ Nessun limite";}
+function markComplete(){const a=activities[current];if(a.completed||a.expired)return;stopTimer();if(sessionStart){a.elapsedSeconds+=Math.max(0,Math.round((Date.now()-sessionStart)/1000));sessionStart=null;}a.completed=true;a.completedAt=new Date().toISOString();persist();renderProgress();document.getElementById("stateLabel").textContent="Completata ✓";document.getElementById("stateLabel").className="status ok";document.getElementById("feedback").className="notice good";document.getElementById("feedback").textContent="🎉 Bravissimo! La missione è stata completata correttamente.";document.getElementById("nextBtn").disabled=current===2;document.getElementById("nextBtn").textContent=current===2?"Percorso completato ✓":"Prossima scheda →";updateTimer();}
+window.addEventListener("message",e=>{
+ if(e.origin!=="https://learningapps.org"&&e.origin!=="https://www.learningapps.org")return;
+ const frame=document.querySelector("#framebox iframe");if(!frame||e.source!==frame.contentWindow||typeof e.data!=="string")return;
+ // Protocollo postMessage documentato da LearningApps: AppSolved|<id attività>
+ const parts=e.data.split("|");if(parts[0]==="AppSolved"&&parts[1]===activities[current].id)markComplete();
+});
+function go(i){if(i<0||i>2||!canOpen(i))return;current=i;render();}
+document.getElementById("prevBtn").onclick=()=>go(current-1);
+document.getElementById("nextBtn").onclick=()=>{if(!activities[current].completed)return;if(current<2)go(current+1);else alert("Complimenti! Hai completato tutte e tre le missioni!");};
+for(const k of ["nome","cognome","classe"])document.getElementById(k).addEventListener("input",persist);
+function report(){persist();return {app:"Il mio percorso a missioni",version:2,esportatoIl:new Date().toISOString(),studente:student,attivita:activities.map((a,i)=>({numero:i+1,titolo:a.title,piattaforma:"LearningApps",codiceIncorporamento:a.id,url:"https://learningapps.org/watch?v="+a.id,stato:a.completed?"completata":a.expired?"tempo_scaduto":"non_completata",completata:a.completed,tempoMassimoMinuti:a.timerEnabled?a.minutes:null,timerAttivo:a.timerEnabled,tempoImpiegatoSecondi:a.elapsedSeconds,tentativi:a.attempts,tempoScaduto:a.expired,dataCompletamento:a.completedAt})),riepilogo:{attivitaCompletate:activities.filter(a=>a.completed).length,attivitaTotali:3,percorsoCompletato:activities.every(a=>a.completed)}};}
+function download(){const b=new Blob([JSON.stringify(report(),null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="report_percorso_"+(student.cognome||"studente").replace(/[^a-z0-9_-]/gi,"_")+".json";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(u);}
+document.getElementById("downloadTop").onclick=download;document.getElementById("downloadTeacher").onclick=download;
+const modal=document.getElementById("teacherModal");
+document.getElementById("openTeacher").onclick=()=>{modal.classList.remove("hidden");document.getElementById("passwordArea").classList.remove("hidden");document.getElementById("settingsArea").classList.add("hidden");document.getElementById("password").value="";document.getElementById("passwordError").textContent="";};
+document.getElementById("closeTeacher").onclick=()=>modal.classList.add("hidden");
+document.getElementById("loginTeacher").onclick=()=>{if(val("password")===PASSWORD){document.getElementById("passwordArea").classList.add("hidden");document.getElementById("settingsArea").classList.remove("hidden");settings();}else document.getElementById("passwordError").textContent="Password non corretta. Riprova.";};
+document.getElementById("password").onkeydown=e=>{if(e.key==="Enter")document.getElementById("loginTeacher").click();};
+function settings(){const list=document.getElementById("settingsList");list.innerHTML="";activities.forEach((a,i)=>{const r=document.createElement("div");r.className="settings";const l=document.createElement("label");l.textContent=(i+1)+". "+a.title;const n=document.createElement("input");n.type="number";n.min="0";n.max="240";n.value=a.minutes;n.id="minutes"+i;n.setAttribute("aria-label","Minuti attività "+(i+1));const wrap=document.createElement("label");const c=document.createElement("input");c.type="checkbox";c.checked=a.timerEnabled;c.id="timer"+i;c.style.width="auto";wrap.append(c,document.createTextNode(" Attiva timer"));r.append(l,n,wrap);list.append(r);});}
+document.getElementById("saveSettings").onclick=()=>{activities.forEach((a,i)=>{a.minutes=Math.max(0,Math.min(240,Number(document.getElementById("minutes"+i).value)||0));a.timerEnabled=document.getElementById("timer"+i).checked;});persist();alert("Impostazioni salvate.");render();};
+document.getElementById("resetProgress").onclick=()=>{if(!confirm("Vuoi azzerare completamenti, tempi e tentativi delle tre attività?"))return;activities.forEach(a=>{a.completed=false;a.expired=false;a.attempts=0;a.elapsedSeconds=0;a.completedAt=null;});current=0;persist();render();alert("Progressi azzerati.");};
+load();render();
+</script>
+</body></html>
