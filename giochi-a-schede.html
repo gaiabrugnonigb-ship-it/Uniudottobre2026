@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I miei giochi</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dcecf5;--foglio:#fff;--testo:#17324d;--blu:#1f5fbf;--riga:#9db9cf}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10202e;--foglio:#1b3143;--testo:#eaf3fa;--blu:#3f7fdc;--riga:#48667f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--testo);font:18px/1.5 Andika,"Trebuchet MS",sans-serif}
+main{max-width:960px;margin:auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:2rem}h2{margin:0 0 8px}
+button,input{font:inherit;border-radius:8px;border:2px solid var(--riga);padding:7px 12px;background:var(--foglio);color:var(--testo)}
+button{cursor:pointer}button.pri{background:var(--blu);border-color:var(--blu);color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid #e8930c;outline-offset:2px}
+.dati{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.dati input{flex:1 1 150px;min-width:0}
+nav{display:flex;gap:4px;align-items:flex-end}
+nav button{flex:1;border-radius:16px 16px 0 0;border:0;background:var(--c);color:#14202b;min-width:0;font-size:.9rem}
+nav button[aria-selected=true]{background:var(--foglio);color:var(--testo);border-top:8px solid var(--c);padding-block:12px;font-weight:700}
+.foglio{background:var(--foglio);border-radius:0 0 14px 14px;padding:14px}
+.barra{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#tempo{font-weight:700;font-variant-numeric:tabular-nums;font-size:1.3rem}
+#area{min-height:500px;display:grid;place-items:center;text-align:center}
+#area iframe{width:100%;height:500px;border:0}
+.piede{display:flex;justify-content:flex-end;margin-top:10px}
+dialog{background:var(--foglio);color:var(--testo);border:2px solid var(--riga);border-radius:14px;width:min(560px,94vw)}
+dialog::backdrop{background:#0009}
+fieldset{border:1px solid var(--riga);border-radius:8px;margin:0 0 10px}
+input[type=number]{width:80px}
+.azioni{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>I miei giochi</h1><button id="apriDocente">Area docente</button></header>
+  <div class="dati">
+    <input id="nome" placeholder="Nome" aria-label="Nome">
+    <input id="cognome" placeholder="Cognome" aria-label="Cognome">
+    <input id="classe" placeholder="Classe" aria-label="Classe">
+    <button id="scarica" class="pri">Scarica il report</button>
+  </div>
+  <nav id="schede" role="tablist"></nav>
+  <section class="foglio">
+    <div class="barra"><h2 id="titolo"></h2><span id="tempo"></span></div>
+    <div id="stato" role="status"></div>
+    <div id="area"></div>
+    <div class="piede"><button id="avanti" class="pri">Vai al prossimo gioco</button></div>
+  </section>
+</main>
+
+<dialog id="docente">
+  <div id="login">
+    <h2>Area docente</h2>
+    <p><input id="pw" type="password" placeholder="Password" aria-label="Password"> <button id="entra" class="pri">Entra</button></p>
+    <p id="errore" role="alert"></p>
+  </div>
+  <div id="pannello" hidden>
+    <h2>Impostazioni degli esercizi</h2>
+    <div id="opzioni"></div>
+    <div class="azioni">
+      <button id="salva" class="pri">Salva impostazioni</button>
+      <button id="sblocca">Segna come superato il gioco aperto</button>
+      <button id="azzera">Nuovo alunno (azzera i progressi)</button>
+    </div>
+    <p id="esito" role="status"></p>
+  </div>
+  <p><button id="chiudi">Chiudi</button></p>
+</dialog>
+
+<script>
+// timer = secondi predefiniti (0 = senza timer)
+const ESERCIZI = [
+  {titolo:"La mia giornata", id:"p81jqtenj26", timer:0, colore:"#ffc94d"},
+  {titolo:"Dal numero 1 al numero 5", id:"pkrxisntj26", timer:0, colore:"#8fd694"},
+  {titolo:"Oggi o tanto tempo fa?", id:"pje6dy0a526", timer:0, colore:"#ff9f8a"}
+];
+const $ = id => document.getElementById(id);
+const CHIAVE = "giochi-schede-v1";
+const vuoto = () => ({superato:false, dataSuperamento:null, secondiImpiegati:0, tentativi:0, tempoScaduto:0, sbloccatoDalDocente:false});
+
+let dati = {alunno:{nome:"",cognome:"",classe:""}, timer:ESERCIZI.map(e=>e.timer), risultati:ESERCIZI.map(vuoto)};
+try { Object.assign(dati, JSON.parse(localStorage.getItem(CHIAVE)) || {}); } catch(e) {}
+const salva = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(dati)); } catch(e) {} };
+
+let attuale = 0, inCorso = false, inizio = 0, orologio = null;
+const sbloccata = i => i === 0 || dati.risultati[i-1].superato;
+const formato = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+
+function ferma() {
+  clearInterval(orologio);
+  if (inCorso) dati.risultati[attuale].secondiImpiegati += Math.round((Date.now()-inizio)/1000);
+  inCorso = false;
+  salva();
+}
+
+function disegnaSchede() {
+  $("schede").replaceChildren(...ESERCIZI.map((e,i) => {
+    const b = document.createElement("button");
+    b.style.setProperty("--c", e.colore);
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", i === attuale);
+    b.textContent = (dati.risultati[i].superato ? "✅ " : sbloccata(i) ? "" : "🔒 ") + e.titolo;
+    b.disabled = !sbloccata(i);
+    b.onclick = () => { if (i !== attuale) apri(i); };
+    return b;
+  }));
+  const fatto = dati.risultati[attuale].superato;
+  $("avanti").hidden = attuale === ESERCIZI.length-1;
+  $("avanti").disabled = !fatto;
+  $("stato").textContent = !fatto ? "" :
+    dati.risultati.every(r=>r.superato) ? "Bravissimo! Hai completato tutti i giochi. Ora scarica il report." : "Esercizio superato!";
+}
+
+function caricaGioco() {
+  const f = document.createElement("iframe");
+  f.src = "https://learningapps.org/watch?v=" + ESERCIZI[attuale].id;
+  f.title = ESERCIZI[attuale].titolo;
+  f.allowFullscreen = true;
+  $("area").replaceChildren(f);
+}
+
+function avvia() {
+  const r = dati.risultati[attuale], limite = dati.timer[attuale];
+  caricaGioco();
+  if (r.superato) return;
+  r.tentativi++;
+  inCorso = true; inizio = Date.now();
+  if (limite > 0) {
+    const tic = () => {
+      const resto = limite - Math.floor((Date.now()-inizio)/1000);
+      $("tempo").textContent = "⏱ " + formato(Math.max(resto,0));
+      if (resto <= 0) {
+        ferma();
+        r.tempoScaduto++; salva();
+        schermata("Tempo scaduto!", "Riprova");
+      }
+    };
+    tic();
+    orologio = setInterval(tic, 250);
+  }
+  salva();
+}
+
+function schermata(messaggio, etichetta) {
+  const box = document.createElement("div"), p = document.createElement("p"), b = document.createElement("button");
+  p.textContent = messaggio; b.textContent = etichetta; b.className = "pri"; b.onclick = avvia;
+  box.append(p,b);
+  $("area").replaceChildren(box);
+}
+
+function apri(i) {
+  ferma();
+  attuale = i;
+  $("titolo").textContent = ESERCIZI[i].titolo;
+  $("tempo").textContent = "";
+  disegnaSchede();
+  if (dati.timer[i] > 0 && !dati.risultati[i].superato)
+    schermata("Hai " + formato(dati.timer[i]) + " minuti. Premi quando sei pronto.", "Inizia");
+  else avvia();
+}
+
+function superato(daDocente) {
+  const r = dati.risultati[attuale];
+  if (r.superato) return;
+  ferma();
+  r.superato = true;
+  r.sbloccatoDalDocente = daDocente;
+  r.dataSuperamento = new Date().toISOString();
+  salva();
+  disegnaSchede();
+}
+
+// LearningApps avvisa la pagina con un messaggio "AppSolved|..." quando la soluzione è corretta
+window.addEventListener("message", ev => {
+  if (!/^https:\/\/([a-z0-9-]+\.)?learningapps\.org$/.test(ev.origin)) return;
+  if (inCorso && typeof ev.data === "string" && ev.data.startsWith("AppSolved")) superato(false);
+});
+
+$("avanti").onclick = () => apri(attuale+1);
+
+for (const k of ["nome","cognome","classe"]) {
+  $(k).value = dati.alunno[k];
+  $(k).oninput = () => { dati.alunno[k] = $(k).value.trim(); salva(); };
+}
+
+$("scarica").onclick = () => {
+  const mancante = ["nome","cognome","classe"].find(k => !dati.alunno[k]);
+  if (mancante) { $(mancante).focus(); $("stato").textContent = "Scrivi nome, cognome e classe prima di scaricare il report."; return; }
+  const report = {
+    alunno: dati.alunno,
+    dataReport: new Date().toISOString(),
+    eserciziSuperati: dati.risultati.filter(r=>r.superato).length,
+    eserciziTotali: ESERCIZI.length,
+    esercizi: ESERCIZI.map((e,i) => {
+      const r = dati.risultati[i];
+      const inPiu = inCorso && i === attuale ? Math.round((Date.now()-inizio)/1000) : 0;
+      return {titolo:e.titolo, timerSecondi:dati.timer[i], ...r, secondiImpiegati:r.secondiImpiegati+inPiu};
+    })
+  };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(report,null,2)], {type:"application/json"}));
+  a.download = ("report_" + dati.alunno.cognome + "_" + dati.alunno.nome + "_" + dati.alunno.classe).replace(/[^\p{L}\p{N}_-]+/gu,"-") + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+$("apriDocente").onclick = () => {
+  $("login").hidden = false; $("pannello").hidden = true;
+  $("pw").value = ""; $("errore").textContent = ""; $("esito").textContent = "";
+  $("docente").showModal();
+};
+$("chiudi").onclick = () => $("docente").close();
+$("pw").onkeydown = e => { if (e.key === "Enter") $("entra").click(); };
+$("entra").onclick = () => {
+  if ($("pw").value !== "1234") { $("errore").textContent = "Password errata. Riprova."; return; }
+  $("login").hidden = true; $("pannello").hidden = false;
+  $("opzioni").innerHTML = ESERCIZI.map((e,i) => {
+    const t = dati.timer[i], v = t || 120;
+    return `<fieldset><legend>${e.titolo}</legend>
+      <label><input type="checkbox" id="on${i}" ${t?"checked":""}> Timer attivo</label><br>
+      <label>Minuti <input type="number" id="m${i}" min="0" max="60" value="${Math.floor(v/60)}"></label>
+      <label>Secondi <input type="number" id="s${i}" min="0" max="59" value="${v%60}"></label></fieldset>`;
+  }).join("");
+};
+$("salva").onclick = () => {
+  ferma();
+  dati.timer = ESERCIZI.map((e,i) => $("on"+i).checked ? Math.max(0, Math.round(+$("m"+i).value*60 + +$("s"+i).value)) : 0);
+  salva();
+  apri(attuale);
+  $("esito").textContent = "Impostazioni salvate.";
+};
+$("sblocca").onclick = () => {
+  superato(true);
+  $("esito").textContent = "Gioco segnato come superato.";
+};
+let conferma = false;
+$("azzera").onclick = () => {
+  if (!conferma) { conferma = true; $("esito").textContent = "Premi di nuovo per cancellare progressi e dati dell’alunno."; return; }
+  conferma = false;
+  ferma();
+  dati.risultati = ESERCIZI.map(vuoto);
+  for (const k in dati.alunno) { dati.alunno[k] = ""; $(k).value = ""; }
+  salva();
+  apri(0);
+  $("esito").textContent = "Pronto per un nuovo alunno.";
+};
+
+apri(0);
+</script>
+</body>
+</html>
