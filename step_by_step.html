@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Percorso Didattico Interattivo</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --primary-border: #bae6fd;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --success-light: #dcfce7;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --radius: 14px;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f2fe 0%, var(--bg) 260px);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    /* Container principale */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Bottoni */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.22);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--danger-light);
+    }
+
+    .btn-teacher {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      border-color: var(--primary-border);
+    }
+
+    .btn-teacher:hover:not(:disabled) {
+      background: #bae6fd;
+    }
+
+    /* Card Dati Studente */
+    .student-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-top: 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+
+    .input:focus {
+      outline: none;
+      background: white;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .save-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--success);
+      padding: 10px 12px;
+      background: var(--success-light);
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    /* Barra Progresso */
+    .progress-wrap {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #16a34a);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Schede / Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .tab {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+      font-family: inherit;
+      position: relative;
+    }
+
+    .tab:hover:not(.locked) {
+      border-color: var(--primary-border);
+      transform: translateY(-1px);
+    }
+
+    .tab.active {
+      border-color: var(--primary);
+      background: #f0f9ff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+    }
+
+    .tab.completed {
+      border-color: var(--success-border);
+    }
+
+    .tab.completed.active {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .tab.locked {
+      opacity: 0.65;
+      background: #f8fafc;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .tab-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .tab.active .tab-num {
+      background: var(--primary);
+      color: white;
+    }
+
+    .tab.completed .tab-num {
+      background: var(--success);
+      color: white;
+    }
+
+    .tab.locked .tab-num {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .tab-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tab-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .tab-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-done {
+      background: var(--success-light);
+      color: var(--success-hover);
+    }
+
+    .badge-lock {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    /* Area Esercizio */
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .exercise-header {
+      padding: 16px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .exercise-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exercise-title-group h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-completed {
+      background: var(--success-light);
+      color: var(--success-hover);
+      border: 1px solid var(--success-border);
+    }
+
+    .status-progress {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+    }
+
+    .status-timeout {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Timer Box */
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: white;
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .timer-box.warning {
+      background: var(--warning-light);
+      border-color: #fcd34d;
+      color: var(--warning);
+    }
+
+    .timer-box.danger {
+      background: var(--danger-light);
+      border-color: #fca5a5;
+      color: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    /* Contenitore iframe */
+    .iframe-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 500px;
+      background: #f8fafc;
+    }
+
+    .iframe-wrapper iframe {
+      display: block;
+      width: 100%;
+      height: 500px;
+      border: 0;
+    }
+
+    /* Overlay Tempo Scaduto */
+    .timeout-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .timeout-overlay.show {
+      display: flex;
+    }
+
+    .timeout-box {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .timeout-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--danger-light);
+      color: var(--danger);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .timeout-box h3 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .timeout-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    /* Barra di controllo sotto l'iframe */
+    .control-bar {
+      padding: 16px 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .control-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Banner completamento totale */
+    .all-done-banner {
+      display: none;
+      margin-top: 18px;
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      border: 1px solid #86efac;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .all-done-banner.show {
+      display: flex;
+    }
+
+    .all-done-banner h3 {
+      color: #14532d;
+      font-size: 1.15rem;
+    }
+
+    .all-done-banner p {
+      color: #166534;
+      font-size: 0.9rem;
+    }
+
+    /* Modali */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.18s ease-out;
+    }
+
+    .modal.modal-lg {
+      max-width: 720px;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+    }
+
+    .modal-close:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+    }
+
+    .modal-footer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-radius: 0 0 16px 16px;
+    }
+
+    /* Impostazioni Docente */
+    .teacher-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+
+    .teacher-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .teacher-card-head h4 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .teacher-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Switch toggle */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .switch-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .teacher-quick-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      margin-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.2s ease-out;
+    }
+
+    .toast.success {
+      background: #15803d;
+    }
+
+    .toast.error {
+      background: #b91c1c;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .student-card {
+        grid-template-columns: 1fr 1fr;
+      }
+      .save-status {
+        grid-column: span 2;
+        justify-content: center;
+      }
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+      .teacher-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .student-card {
+        grid-template-columns: 1fr;
+      }
+      .save-status {
+        grid-column: span 1;
+      }
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .control-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .control-actions {
+        width: 100%;
+      }
+      .control-actions .btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Percorso Didattico Interattivo</h1>
+          <p>Completa le 3 schede in sequenza per concludere l'attività</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-outline" id="btnExportTop" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Scarica Report (JSON)
+        </button>
+        <button class="btn btn-teacher" id="btnTeacherLogin" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Area Docente
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Dati Studente -->
+    <section class="student-card" aria-label="Dati dello studente">
+      <div class="field">
+        <label for="studentFirstName">Nome</label>
+        <input class="input" id="studentFirstName" type="text" placeholder="Inserisci il nome" autocomplete="given-name">
+      </div>
+      <div class="field">
+        <label for="studentLastName">Cognome</label>
+        <input class="input" id="studentLastName" type="text" placeholder="Inserisci il cognome" autocomplete="family-name">
+      </div>
+      <div class="field">
+        <label for="studentClass">Classe</label>
+        <input class="input" id="studentClass" type="text" placeholder="Es. 1A, 2B..." autocomplete="off">
+      </div>
+      <div class="save-status" id="studentSaveStatus">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        Salvataggio attivo
+      </div>
+    </section>
+
+    <!-- Barra di Progresso -->
+    <div class="progress-wrap">
+      <span id="progressText">Progresso: 0 su 3 schede completate</span>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBarFill"></div>
+      </div>
+      <span id="progressPercent">0%</span>
+    </div>
+
+    <!-- Banner Complimenti Finale -->
+    <div class="all-done-banner" id="allDoneBanner">
+      <div>
+        <h3>Ottimo lavoro! Hai completato tutte le schede!</h3>
+        <p>Puoi scaricare il report finale in formato JSON e consegnarlo al tuo docente.</p>
+      </div>
+      <button class="btn btn-success" id="btnExportBanner" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Scarica Report Finale
+      </button>
+    </div>
+
+    <!-- Navigazione a Schede (Tabs) -->
+    <nav class="tabs" id="tabsContainer" aria-label="Schede degli esercizi">
+      <!-- Generato via JS -->
+    </nav>
+
+    <!-- Area Esercizio Attivo -->
+    <section class="exercise-card" aria-live="polite">
+      <div class="exercise-header">
+        <div class="exercise-title-group">
+          <h2 id="activeTitle">La mia giornata</h2>
+          <span class="status-pill status-progress" id="activeStatusPill">In corso</span>
+        </div>
+        <div class="timer-box" id="timerBox">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="timerDisplay">Timer disattivo</span>
+        </div>
+      </div>
+
+      <div class="iframe-wrapper">
+        <iframe id="exerciseIframe" src="" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" title="Esercizio LearningApps"></iframe>
+
+        <!-- Overlay Tempo Scaduto -->
+        <div class="timeout-overlay" id="timeoutOverlay">
+          <div class="timeout-box">
+            <div class="timeout-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <h3>Tempo scaduto!</h3>
+            <p>Il tempo a disposizione per questa scheda è terminato. Premi il pulsante qui sotto per riprovare l'esercizio.</p>
+            <button class="btn btn-primary" id="btnRetryOverlay" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              Riprova questa scheda
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-bar">
+        <div class="control-hint" id="controlHint">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span>Dopo aver visto il messaggio di vittoria nell'esercizio, clicca il pulsante verde per sbloccare la scheda successiva.</span>
+        </div>
+        <div class="control-actions">
+          <button class="btn btn-outline" id="btnReloadExercise" type="button" title="Ricarica l'esercizio">
+            Ricarica
+          </button>
+          <button class="btn btn-success" id="btnCompleteExercise" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Ho completato correttamente l'esercizio
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modale Conferma / Codice Segreto -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="confirmModalTitle">Conferma completamento</h3>
+        <button class="modal-close" data-close="confirmModal" aria-label="Chiudi">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalText" style="font-size: 0.94rem; color: var(--text-muted); margin-bottom: 14px;"></p>
+        <div class="field" id="secretCodeField" style="display: none;">
+          <label for="studentSecretInput">Codice segreto / Parola di verifica</label>
+          <input class="input" id="studentSecretInput" type="text" placeholder="Inserisci il codice fornito dal docente">
+        </div>
+        <div class="error-msg" id="secretCodeError">Codice segreto non corretto. Riprova.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="confirmModal" type="button">Annulla</button>
+        <button class="btn btn-success" id="btnConfirmComplete" type="button">Conferma e sblocca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Password Area Docente -->
+  <div class="modal-backdrop" id="passwordModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Accesso Area Docente</h3>
+        <button class="modal-close" data-close="passwordModal" aria-label="Chiudi">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 14px;">
+          Inserisci la password per accedere alle impostazioni delle schede.
+        </p>
+        <div class="field">
+          <label for="teacherPasswordInput">Password</label>
+          <input class="input" id="teacherPasswordInput" type="password" placeholder="Inserisci password docente">
+        </div>
+        <div class="error-msg" id="teacherPasswordError">Password errata. Riprova.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="passwordModal" type="button">Annulla</button>
+        <button class="btn btn-primary" id="btnSubmitPassword" type="button">Accedi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Pannello Docente -->
+  <div class="modal-backdrop" id="teacherModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Area Docente — Impostazioni Schede</h3>
+        <button class="modal-close" data-close="teacherModal" aria-label="Chiudi">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+          Configura il timer individuale e l'eventuale codice segreto di verifica per ciascuna scheda. Le impostazioni vengono salvate nel browser.
+        </p>
+
+        <div id="teacherSettingsList">
+          <!-- Generato via JS -->
+        </div>
+
+        <div class="teacher-quick-actions">
+          <button class="btn btn-outline" id="btnUnlockAll" type="button">
+            Sblocca tutte le schede
+          </button>
+          <button class="btn btn-outline" id="btnExportTeacher" type="button">
+            Scarica Report JSON
+          </button>
+          <button class="btn btn-danger-outline" id="btnResetProgress" type="button">
+            Reimposta progresso studente
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="teacherModal" type="button">Chiudi</button>
+        <button class="btn btn-primary" id="btnSaveTeacherSettings" type="button">Salva Impostazioni</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'learningapps_percorso_v1';
+      const TEACHER_PASSWORD = '1234';
+
+      const DEFAULT_EXERCISES = [
+        {
+          id: 0,
+          title: 'La mia giornata',
+          url: 'https://learningapps.org/watch?v=p81jqtenj26',
+          timerEnabled: false,
+          timerSeconds: 180,
+          secretCode: ''
+        },
+        {
+          id: 1,
+          title: 'Dal numero 1 al numero 5',
+          url: 'https://learningapps.org/watch?v=pkrxisntj26',
+          timerEnabled: false,
+          timerSeconds: 180,
+          secretCode: ''
+        },
+        {
+          id: 2,
+          title: 'Oggi o tanto tempo fa?',
+          url: 'https://learningapps.org/watch?v=pje6dy0a526',
+          timerEnabled: false,
+          timerSeconds: 180,
+          secretCode: ''
+        }
+      ];
+
+      function createInitialProgress() {
+        return DEFAULT_EXERCISES.map((ex, idx) => ({
+          id: ex.id,
+          unlocked: idx === 0,
+          status: 'non completato', // 'non completato' | 'completato' | 'tempo scaduto'
+          elapsedSeconds: 0,
+          remainingSeconds: ex.timerSeconds,
+          attempts: idx === 0 ? 1 : 0,
+          completedAt: null
+        }));
+      }
+
+      // Stato applicativo
+      let state = {
+        student: { firstName: '', lastName: '', className: '' },
+        settings: JSON.parse(JSON.stringify(DEFAULT_EXERCISES)),
+        progress: createInitialProgress(),
+        activeTab: 0
+      };
+
+      let timerInterval = null;
+
+      // Elementi DOM
+      const el = {
+        firstName: document.getElementById('studentFirstName'),
+        lastName: document.getElementById('studentLastName'),
+        className: document.getElementById('studentClass'),
+        saveStatus: document.getElementById('studentSaveStatus'),
+        progressText: document.getElementById('progressText'),
+        progressBarFill: document.getElementById('progressBarFill'),
+        progressPercent: document.getElementById('progressPercent'),
+        allDoneBanner: document.getElementById('allDoneBanner'),
+        tabsContainer: document.getElementById('tabsContainer'),
+        activeTitle: document.getElementById('activeTitle'),
+        activeStatusPill: document.getElementById('activeStatusPill'),
+        timerBox: document.getElementById('timerBox'),
+        timerDisplay: document.getElementById('timerDisplay'),
+        iframe: document.getElementById('exerciseIframe'),
+        timeoutOverlay: document.getElementById('timeoutOverlay'),
+        btnRetryOverlay: document.getElementById('btnRetryOverlay'),
+        btnReload: document.getElementById('btnReloadExercise'),
+        btnComplete: document.getElementById('btnCompleteExercise'),
+        btnExportTop: document.getElementById('btnExportTop'),
+        btnExportBanner: document.getElementById('btnExportBanner'),
+        btnExportTeacher: document.getElementById('btnExportTeacher'),
+        btnTeacherLogin: document.getElementById('btnTeacherLogin'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalText: document.getElementById('confirmModalText'),
+        secretCodeField: document.getElementById('secretCodeField'),
+        studentSecretInput: document.getElementById('studentSecretInput'),
+        secretCodeError: document.getElementById('secretCodeError'),
+        btnConfirmComplete: document.getElementById('btnConfirmComplete'),
+        passwordModal: document.getElementById('passwordModal'),
+        teacherPasswordInput: document.getElementById('teacherPasswordInput'),
+        teacherPasswordError: document.getElementById('teacherPasswordError'),
+        btnSubmitPassword: document.getElementById('btnSubmitPassword'),
+        teacherModal: document.getElementById('teacherModal'),
+        teacherSettingsList: document.getElementById('teacherSettingsList'),
+        btnSaveTeacherSettings: document.getElementById('btnSaveTeacherSettings'),
+        btnUnlockAll: document.getElementById('btnUnlockAll'),
+        btnResetProgress: document.getElementById('btnResetProgress'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // Utilità
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('Impossibile salvare in localStorage:', e);
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed.student) state.student = parsed.student;
+          if (Array.isArray(parsed.settings) && parsed.settings.length === 3) {
+            state.settings = DEFAULT_EXERCISES.map((def, idx) => ({
+              ...def,
+              timerEnabled: Boolean(parsed.settings[idx].timerEnabled),
+              timerSeconds: Math.max(10, parseInt(parsed.settings[idx].timerSeconds, 10) || def.timerSeconds),
+              secretCode: typeof parsed.settings[idx].secretCode === 'string' ? parsed.settings[idx].secretCode : ''
+            }));
+          }
+          if (Array.isArray(parsed.progress) && parsed.progress.length === 3) {
+            state.progress = parsed.progress;
+          }
+          if (typeof parsed.activeTab === 'number' && parsed.activeTab >= 0 && parsed.activeTab < 3) {
+            state.activeTab = state.progress[parsed.activeTab]?.unlocked ? parsed.activeTab : 0;
+          }
+        } catch (e) {
+          console.warn('Errore caricamento stato:', e);
+        }
+      }
+
+      function openModal(modal) {
+        modal.classList.add('show');
+      }
+
+      function closeModal(modal) {
+        modal.classList.remove('show');
+      }
+
+      // Chiudi modali con pulsanti data-close o click sullo sfondo
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('data-close'));
+          if (target) closeModal(target);
+        });
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeModal(backdrop);
+        });
+      });
+
+      // Dati Studente
+      function syncStudentInputs() {
+        el.firstName.value = state.student.firstName || '';
+        el.lastName.value = state.student.lastName || '';
+        el.className.value = state.student.className || '';
+      }
+
+      let saveFlashTimeout = null;
+      function handleStudentInput() {
+        state.student.firstName = el.firstName.value.trim();
+        state.student.lastName = el.lastName.value.trim();
+        state.student.className = el.className.value.trim();
+        saveState();
+        el.saveStatus.innerHTML = `
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Salvato!
+        `;
+        clearTimeout(saveFlashTimeout);
+        saveFlashTimeout = setTimeout(() => {
+          el.saveStatus.innerHTML = `
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Salvataggio attivo
+          `;
+        }, 1200);
+      }
+
+      el.firstName.addEventListener('input', handleStudentInput);
+      el.lastName.addEventListener('input', handleStudentInput);
+      el.className.addEventListener('input', handleStudentInput);
+
+      // Rendering Tabs & Progresso
+      function renderTabs() {
+        el.tabsContainer.innerHTML = '';
+        let completedCount = 0;
+
+        state.settings.forEach((ex, idx) => {
+          const prog = state.progress[idx];
+          const isCompleted = prog.status === 'completato';
+          const isLocked = !prog.unlocked;
+          const isActive = state.activeTab === idx;
+          if (isCompleted) completedCount++;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tab';
+          if (isActive) btn.classList.add('active');
+          if (isCompleted) btn.classList.add('completed');
+          if (isLocked) btn.classList.add('locked');
+
+          let badgeHtml = '';
+          if (isCompleted) {
+            badgeHtml = '<span class="tab-badge badge-done">Completato</span>';
+          } else if (isLocked) {
+            badgeHtml = '<span class="tab-badge badge-lock">Bloccata</span>';
+          }
+
+          let iconHtml = String(idx + 1);
+          if (isCompleted) {
+            iconHtml = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          } else if (isLocked) {
+            iconHtml = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`;
+          }
+
+          btn.innerHTML = `
+            <div class="tab-num">${iconHtml}</div>
+            <div class="tab-info">
+              <div class="tab-label">Scheda ${idx + 1}</div>
+              <div class="tab-title">${ex.title}</div>
+            </div>
+            ${badgeHtml}
+          `;
+
+          btn.addEventListener('click', () => {
+            if (isLocked) {
+              showToast(`Completa prima la Scheda ${idx} per sbloccare questo esercizio.`, 'error');
+              return;
+            }
+            switchTab(idx);
+          });
+
+          el.tabsContainer.appendChild(btn);
+        });
+
+        const pct = Math.round((completedCount / state.settings.length) * 100);
+        el.progressText.textContent = `Progresso: ${completedCount} su ${state.settings.length} schede completate`;
+        el.progressBarFill.style.width = `${pct}%`;
+        el.progressPercent.textContent = `${pct}%`;
+        el.allDoneBanner.classList.toggle('show', completedCount === state.settings.length);
+      }
+
+      function renderActiveExerciseHeader() {
+        const idx = state.activeTab;
+        const ex = state.settings[idx];
+        const prog = state.progress[idx];
+
+        el.activeTitle.textContent = ex.title;
+        el.activeStatusPill.className = 'status-pill';
+
+        if (prog.status === 'completato') {
+          el.activeStatusPill.classList.add('status-completed');
+          el.activeStatusPill.textContent = `Completato (${formatTime(prog.elapsedSeconds)})`;
+          el.btnComplete.disabled = true;
+          el.btnComplete.innerHTML = `
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Esercizio Completato
+          `;
+        } else if (prog.status === 'tempo scaduto') {
+          el.activeStatusPill.classList.add('status-timeout');
+          el.activeStatusPill.textContent = 'Tempo scaduto';
+          el.btnComplete.disabled = true;
+        } else {
+          el.activeStatusPill.classList.add('status-progress');
+          el.activeStatusPill.textContent = 'In corso';
+          el.btnComplete.disabled = false;
+          el.btnComplete.innerHTML = `
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Ho completato correttamente l'esercizio
+          `;
+        }
+
+        el.timeoutOverlay.classList.toggle('show', prog.status === 'tempo scaduto');
+        updateTimerUI();
+      }
+
+      function updateTimerUI() {
+        const idx = state.activeTab;
+        const ex = state.settings[idx];
+        const prog = state.progress[idx];
+
+        el.timerBox.className = 'timer-box';
+
+        if (prog.status === 'completato') {
+          el.timerDisplay.textContent = `Tempo: ${formatTime(prog.elapsedSeconds)}`;
+          return;
+        }
+
+        if (!ex.timerEnabled) {
+          el.timerDisplay.textContent = `Trascorso: ${formatTime(prog.elapsedSeconds)}`;
+          return;
+        }
+
+        const rem = Math.max(0, prog.remainingSeconds);
+        el.timerDisplay.textContent = formatTime(rem);
+        if (rem <= 15) {
+          el.timerBox.classList.add('danger');
+        } else if (rem <= 45) {
+          el.timerBox.classList.add('warning');
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerInterval = setInterval(() => {
+          const idx = state.activeTab;
+          const ex = state.settings[idx];
+          const prog = state.progress[idx];
+
+          if (prog.status !== 'non completato') {
+            stopTimer();
+            return;
+          }
+
+          prog.elapsedSeconds += 1;
+
+          if (ex.timerEnabled) {
+            prog.remainingSeconds = Math.max(0, prog.remainingSeconds - 1);
+            if (prog.remainingSeconds === 0) {
+              prog.status = 'tempo scaduto';
+              stopTimer();
+              renderActiveExerciseHeader();
+              renderTabs();
+              saveState();
+              showToast('Tempo scaduto per questa scheda!', 'error');
+              return;
+            }
+          }
+
+          updateTimerUI();
+          if (prog.elapsedSeconds % 5 === 0) {
+            saveState();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function loadIframe(idx, forceReload = false) {
+        const url = state.settings[idx].url;
+        if (forceReload || el.iframe.getAttribute('src') !== url) {
+          el.iframe.setAttribute('src', url);
+        }
+      }
+
+      function switchTab(idx, forceReload = false) {
+        state.activeTab = idx;
+        const prog = state.progress[idx];
+        if (prog.attempts === 0) {
+          prog.attempts = 1;
+        }
+        saveState();
+        renderTabs();
+        renderActiveExerciseHeader();
+        loadIframe(idx, forceReload);
+        startTimer();
+      }
+
+      function retryActiveExercise() {
+        const idx = state.activeTab;
+        const ex = state.settings[idx];
+        const prog = state.progress[idx];
+
+        prog.status = 'non completato';
+        prog.remainingSeconds = ex.timerSeconds;
+        prog.attempts += 1;
+        saveState();
+        renderTabs();
+        renderActiveExerciseHeader();
+        loadIframe(idx, true);
+        startTimer();
+        showToast('Scheda riavviata. Buon lavoro!');
+      }
+
+      function markCurrentCompleted() {
+        const idx = state.activeTab;
+        const prog = state.progress[idx];
+        if (prog.status === 'completato') return;
+
+        prog.status = 'completato';
+        prog.completedAt = new Date().toISOString();
+        stopTimer();
+
+        if (idx + 1 < state.progress.length) {
+          state.progress[idx + 1].unlocked = true;
+          showToast(`Complimenti! Scheda ${idx + 2} sbloccata!`, 'success');
+        } else {
+          showToast('Percorso completato! Ottimo lavoro!', 'success');
+        }
+
+        saveState();
+        renderTabs();
+        renderActiveExerciseHeader();
+      }
+
+      // Listener per eventi postMessage da LearningApps
+      window.addEventListener('message', (event) => {
+        try {
+          const dataStr = typeof event.data === 'string'
+            ? event.data.toLowerCase()
+            : JSON.stringify(event.data || {}).toLowerCase();
+
+          if (dataStr.includes('solved') || dataStr.includes('app_solved') || dataStr.includes('correct')) {
+            const idx = state.activeTab;
+            if (state.progress[idx].status !== 'completato') {
+              markCurrentCompleted();
+            }
+          }
+        } catch (e) {
+          // Ignora messaggi non serializzabili
+        }
+      });
+
+      // Pulsante "Ho completato correttamente l'esercizio"
+      el.btnComplete.addEventListener('click', () => {
+        const idx = state.activeTab;
+        const ex = state.settings[idx];
+        const hasSecret = ex.secretCode && ex.secretCode.trim().length > 0;
+
+        el.secretCodeError.classList.remove('show');
+        el.studentSecretInput.value = '';
+
+        if (hasSecret) {
+          el.confirmModalTitle.textContent = 'Verifica codice di sblocco';
+          el.confirmModalText.textContent = `Per sbloccare la scheda successiva, inserisci la parola segreta indicata dal docente per "${ex.title}".`;
+          el.secretCodeField.style.display = 'flex';
+        } else {
+          el.confirmModalTitle.textContent = 'Conferma completamento';
+          el.confirmModalText.textContent = `Confermi di aver visualizzato il messaggio di vittoria nell'esercizio "${ex.title}"?`;
+          el.secretCodeField.style.display = 'none';
+        }
+
+        openModal(el.confirmModal);
+        if (hasSecret) setTimeout(() => el.studentSecretInput.focus(), 100);
+      });
+
+      el.btnConfirmComplete.addEventListener('click', () => {
+        const idx = state.activeTab;
+        const ex = state.settings[idx];
+        const secret = (ex.secretCode || '').trim().toLowerCase();
+
+        if (secret) {
+          const entered = el.studentSecretInput.value.trim().toLowerCase();
+          if (entered !== secret) {
+            el.secretCodeError.classList.add('show');
+            return;
+          }
+        }
+
+        closeModal(el.confirmModal);
+        markCurrentCompleted();
+      });
+
+      el.btnRetryOverlay.addEventListener('click', retryActiveExercise);
+      el.btnReload.addEventListener('click', () => {
+        loadIframe(state.activeTab, true);
+        showToast('Esercizio ricaricato.');
+      });
+
+      // Esportazione Report JSON
+      function exportReportJSON() {
+        const report = {
+          studente: {
+            nome: state.student.firstName || 'Non inserito',
+            cognome: state.student.lastName || 'Non inserito',
+            classe: state.student.className || 'Non inserita'
+          },
+          dataEsportazione: new Date().toISOString(),
+          schede: state.settings.map((ex, idx) => {
+            const p = state.progress[idx];
+            return {
+              numeroScheda: idx + 1,
+              titolo: ex.title,
+              stato: p.status,
+              tempoImpiegatoSecondi: p.elapsedSeconds,
+              tempoImpiegatoFormattato: formatTime(p.elapsedSeconds),
+              timerAttivo: ex.timerEnabled,
+              tempoLimiteImpostatoSecondi: ex.timerEnabled ? ex.timerSeconds : null,
+              numeroTentativi: p.attempts,
+              completatoIl: p.completedAt
+            };
+          })
+        };
+
+        const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeName = `${state.student.cognome || state.student.lastName || 'studente'}_${state.student.className || 'classe'}`
+          .replace(/[^a-z0-9_-]/gi, '_');
+        a.href = url;
+        a.download = `report_didattico_${safeName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Report JSON scaricato con successo!', 'success');
+      }
+
+      el.btnExportTop.addEventListener('click', exportReportJSON);
+      el.btnExportBanner.addEventListener('click', exportReportJSON);
+      el.btnExportTeacher.addEventListener('click', exportReportJSON);
+
+      // Area Docente - Password
+      el.btnTeacherLogin.addEventListener('click', () => {
+        el.teacherPasswordInput.value = '';
+        el.teacherPasswordError.classList.remove('show');
+        openModal(el.passwordModal);
+        setTimeout(() => el.teacherPasswordInput.focus(), 100);
+      });
+
+      function submitTeacherPassword() {
+        if (el.teacherPasswordInput.value === TEACHER_PASSWORD) {
+          closeModal(el.passwordModal);
+          renderTeacherSettings();
+          openModal(el.teacherModal);
+        } else {
+          el.teacherPasswordError.classList.add('show');
+        }
+      }
+
+      el.btnSubmitPassword.addEventListener('click', submitTeacherPassword);
+      el.teacherPasswordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitTeacherPassword();
+      });
+
+      // Area Docente - Pannello
+      function renderTeacherSettings() {
+        el.teacherSettingsList.innerHTML = '';
+        state.settings.forEach((ex, idx) => {
+          const card = document.createElement('div');
+          card.className = 'teacher-card';
+          card.innerHTML = `
+            <div class="teacher-card-head">
+              <h4>Scheda ${idx + 1}: ${ex.title}</h4>
+              <label class="switch-label">
+                <input type="checkbox" id="tTimerEnabled_${idx}" ${ex.timerEnabled ? 'checked' : ''}>
+                Timer attivo
+              </label>
+            </div>
+            <div class="teacher-grid">
+              <div class="field">
+                <label for="tTimerSeconds_${idx}">Durata Timer (secondi)</label>
+                <input class="input" type="number" min="10" max="3600" id="tTimerSeconds_${idx}" value="${ex.timerSeconds}">
+              </div>
+              <div class="field">
+                <label for="tSecretCode_${idx}">Codice segreto (opzionale)</label>
+                <input class="input" type="text" id="tSecretCode_${idx}" placeholder="Lascia vuoto se non richiesto" value="${ex.secretCode || ''}">
+              </div>
+            </div>
+          `;
+          el.teacherSettingsList.appendChild(card);
+        });
+      }
+
+      el.btnSaveTeacherSettings.addEventListener('click', () => {
+        state.settings.forEach((ex, idx) => {
+          const enabled = document.getElementById(`tTimerEnabled_${idx}`).checked;
+          const seconds = Math.max(10, parseInt(document.getElementById(`tTimerSeconds_${idx}`).value, 10) || 180);
+          const secret = document.getElementById(`tSecretCode_${idx}`).value.trim();
+
+          ex.timerEnabled = enabled;
+          ex.timerSeconds = seconds;
+          ex.secretCode = secret;
+
+          const prog = state.progress[idx];
+          if (prog.status !== 'completato') {
+            prog.remainingSeconds = seconds;
+            if (prog.status === 'tempo scaduto' && enabled) {
+              prog.status = 'non completato';
+            }
+          }
+        });
+
+        saveState();
+        renderTabs();
+        renderActiveExerciseHeader();
+        if (state.progress[state.activeTab].status === 'non completato') {
+          startTimer();
+        }
+        closeModal(el.teacherModal);
+        showToast('Impostazioni salvate correttamente!', 'success');
+      });
+
+      el.btnUnlockAll.addEventListener('click', () => {
+        state.progress.forEach(p => { p.unlocked = true; });
+        saveState();
+        renderTabs();
+        showToast('Tutte le schede sono state sbloccate.', 'success');
+      });
+
+      el.btnResetProgress.addEventListener('click', () => {
+        state.progress = createInitialProgress().map((p, idx) => ({
+          ...p,
+          remainingSeconds: state.settings[idx].timerSeconds
+        }));
+        state.activeTab = 0;
+        saveState();
+        renderTabs();
+        renderActiveExerciseHeader();
+        loadIframe(0, true);
+        startTimer();
+        closeModal(el.teacherModal);
+        showToast('Progresso studente reimpostato.');
+      });
+
+      // Inizializzazione
+      loadState();
+      syncStudentInputs();
+      renderTabs();
+      renderActiveExerciseHeader();
+      loadIframe(state.activeTab, false);
+      if (state.progress[state.activeTab].status === 'non completato') {
+        startTimer();
+      }
+    })();
+  </script>
+</body>
+</html>
